@@ -1,0 +1,252 @@
+[
+    {
+        "id": "8f32123419954760",
+        "type": "tab",
+        "label": "ERGASIA 2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "7c08a6304b225085",
+        "type": "mqtt in",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "edge/sensor/data",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "28cb222341bd7d78",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 280,
+        "y": 120,
+        "wires": [
+            [
+                "84c0a0407cac42ec"
+            ]
+        ]
+    },
+    {
+        "id": "84c0a0407cac42ec",
+        "type": "function",
+        "z": "8f32123419954760",
+        "name": "function 2",
+        "func": "let data = msg.payload;\n\nlet threshold = flow.get(\"threshold\") || 30;\n\nlet filteredMsg = null;\nlet alertMsg = null;\n\nif (data.temperature > threshold && data.humidity > 70) {\n    filteredMsg = {\n        payload: data\n    };\n}\n\nif (data.temperature > 38) {\n    alertMsg = {\n        payload: {\n            alert: \"HIGH TEMPERATURE\",\n            temperature: data.temperature\n        }\n    };\n}\n\nreturn [filteredMsg, alertMsg];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 500,
+        "y": 120,
+        "wires": [
+            [
+                "cf9a8b57b6b41d9f"
+            ],
+            [
+                "b03add654465ac0b"
+            ]
+        ]
+    },
+    {
+        "id": "cf9a8b57b6b41d9f",
+        "type": "mqtt out",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "cloud/filtered/data",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "28cb222341bd7d78",
+        "x": 750,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "b03add654465ac0b",
+        "type": "mqtt out",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "cloud/alerts",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "28cb222341bd7d78",
+        "x": 730,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "3ff533db5bf5b6e6",
+        "type": "mqtt in",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "cloud/alerts",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "28cb222341bd7d78",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 290,
+        "y": 340,
+        "wires": [
+            [
+                "d1e73ae8fe09861a"
+            ]
+        ]
+    },
+    {
+        "id": "d1e73ae8fe09861a",
+        "type": "debug",
+        "z": "8f32123419954760",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "2a45cbeb7aafc38d",
+        "type": "mqtt in",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "cloud/filtered/data",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "28cb222341bd7d78",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 270,
+        "y": 420,
+        "wires": [
+            [
+                "0d1c3097bc6f79af"
+            ]
+        ]
+    },
+    {
+        "id": "0d1c3097bc6f79af",
+        "type": "debug",
+        "z": "8f32123419954760",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 450,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "77c8dfc4fde345a5",
+        "type": "mqtt in",
+        "z": "8f32123419954760",
+        "name": "",
+        "topic": "cloud/config/threshold",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "28cb222341bd7d78",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 320,
+        "y": 240,
+        "wires": [
+            [
+                "0bcfc78413b894de"
+            ]
+        ]
+    },
+    {
+        "id": "0bcfc78413b894de",
+        "type": "function",
+        "z": "8f32123419954760",
+        "name": "function 3",
+        "func": "let value = parseFloat(msg.payload);\nflow.set(\"threshold\", value);\nnode.warn(\"New threshold set to: \" + value);\nreturn null; ",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 240,
+        "wires": [
+            [
+                "4d19559cdbed6de9"
+            ]
+        ]
+    },
+    {
+        "id": "4d19559cdbed6de9",
+        "type": "debug",
+        "z": "8f32123419954760",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 770,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "28cb222341bd7d78",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "emqx",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]
